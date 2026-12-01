@@ -1,8 +1,24 @@
 import { navItems } from "../data/content";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  // Close mobile menu when Escape is pressed
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
@@ -41,10 +57,12 @@ export default function Header() {
 
         <button
           type="button"
+          ref={menuButtonRef}
           onClick={() => setMenuOpen((open) => !open)}
           className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-[#08285f] shadow-sm transition hover:bg-slate-50 md:hidden"
-          aria-label="Menü öffnen"
+          aria-label={menuOpen ? "Menü schließen":"Menü öffnen"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
         >
           <span className="relative h-5 w-5">
             <span
@@ -65,11 +83,14 @@ export default function Header() {
           </span>
         </button>
       </div>
-
+        
       <div
+        id="mobile-menu"
+        inert={!menuOpen}
         className={`overflow-hidden border-t border-slate-200/70 bg-white transition-all duration-300 md:hidden ${
           menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         }`}
+        
       >
         <nav className="flex flex-col px-6 py-4">
           {navItems.map((item) => (
